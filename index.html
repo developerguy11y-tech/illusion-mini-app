@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Illusion App</title>
+    <style>
+        body {
+            margin: 0; background: #000; color: #fff;
+            font-family: 'Monaco', monospace; height: 100vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+
+        #canvas-wrap {
+            position: relative; width: 350px; height: 350px;
+            border: 1px solid #333; background: #fff;
+            box-shadow: 0 0 100px rgba(255,255,255,0.05);
+        }
+
+        canvas { width: 100%; height: 100%; }
+
+        .interface {
+            margin-top: 40px; width: 350px; text-align: center;
+        }
+
+        .btn-next {
+            width: 100%; padding: 20px; border: 2px solid #fff;
+            background: transparent; color: #fff; font-size: 16px;
+            font-weight: bold; cursor: pointer; text-transform: uppercase;
+            transition: 0.2s;
+        }
+
+        .btn-next:hover { background: #fff; color: #000; }
+        
+        #mode-title {
+            font-size: 10px; color: #555; margin-bottom: 10px; letter-spacing: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="mode-title">ENGINE: FRASER-SPIRAL</div>
+
+    <div id="canvas-wrap">
+        <canvas id="mainCanvas"></canvas>
+    </div>
+
+    <div class="interface">
+        <button class="btn-next" onclick="nextIllusion()">KEYINGI REJIM ➔</button>
+        <p style="font-size: 11px; color: #333; margin-top: 20px;">
+            Haqiqiy optik algoritmlar. Statik ko'rinsa-da, miya harakatni his qiladi.
+        </p>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        let mode = 0;
+        let t = 0;
+
+        function init() {
+            canvas.width = 800;
+            canvas.height = 800;
+        }
+
+        function draw() {
+            ctx.fillStyle = "white";
+            ctx.fillRect(0, 0, 800, 800);
+            ctx.save();
+            ctx.translate(400, 400);
+            t += 0.02;
+
+            if (mode === 0) {
+                // 🌀 FRASER SPIRAL (Doiralar spiral bo'lib ko'rinadi)
+                for (let r = 50; r < 400; r += 30) {
+                    ctx.beginPath();
+                    for (let a = 0; a < Math.PI * 2; a += 0.1) {
+                        let offset = Math.sin(a * 10) * 5;
+                        ctx.lineTo(Math.cos(a) * (r + offset), Math.sin(a) * (r + offset));
+                    }
+                    ctx.lineWidth = 8;
+                    ctx.strokeStyle = (r/30) % 2 === 0 ? "#000" : "#777";
+                    ctx.stroke();
+                    ctx.rotate(t * 0.05);
+                }
+            } else if (mode === 1) {
+                // ⚡ SCINTILLATING GRID (Qora nuqtalar illyuziyasi)
+                ctx.fillStyle = "black";
+                ctx.fillRect(-400, -400, 800, 800);
+                for(let i = -400; i < 400; i += 50) {
+                    ctx.strokeStyle = "#444";
+                    ctx.lineWidth = 10;
+                    ctx.strokeRect(i, -400, 2, 800);
+                    ctx.strokeRect(-400, i, 800, 2);
+                }
+                for(let x = -400; x < 400; x += 50) {
+                    for(let y = -400; y < 400; y += 50) {
+                        ctx.beginPath();
+                        ctx.arc(x+1, y+1, 6 + Math.sin(t)*2, 0, Math.PI*2);
+                        ctx.fillStyle = "white";
+                        ctx.fill();
+                    }
+                }
+            } else {
+                // 🌪 KITAOKA VORTEX (Markazga tortuvchi kuch)
+                for (let i = 0; i < 100; i++) {
+                    ctx.rotate(0.15 + Math.sin(t * 0.1) * 0.005);
+                    ctx.fillStyle = i % 2 === 0 ? "#000" : "#fff";
+                    ctx.fillRect(-i*4, -i*4, i*8, i*8);
+                    ctx.strokeStyle = "#888";
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(-i*4, -i*4, i*8, i*8);
+                }
+            }
+
+            ctx.restore();
+            requestAnimationFrame(draw);
+        }
+
+        function nextIllusion() {
+            mode = (mode + 1) % 3;
+            const titles = ["FRASER-SPIRAL", "SCINTILLATING-GRID", "KITAOKA-VORTEX"];
+            document.getElementById('mode-title').innerText = "ENGINE: " + titles[mode];
+        }
+
+        init();
+        draw();
+    </script>
+</body>
+</html>
